@@ -13,7 +13,6 @@ import {
   Search,
   Wifi,
   Battery,
-  User,
   MessageSquare,
   Github,
   Linkedin,
@@ -23,12 +22,7 @@ import {
   RotateCw,
   LayoutGrid,
   List,
-  Music,
   FileText,
-  Image as ImageIcon,
-  Send,
-  Inbox,
-  Paperclip,
   Phone,
   ExternalLink
 } from 'lucide-react';
@@ -48,14 +42,7 @@ interface WindowState {
   contentProps?: any;
 }
 
-interface AppIconProps {
-  id: string;
-  icon: React.ElementType;
-  label: string;
-  color: string;
-  onClick: () => void;
-  isOpen: boolean;
-}
+
 
 // --- Utility Functions ---
 
@@ -243,7 +230,7 @@ const FinderContent = () => {
       setCurrentPath(name);
     } else {
       if (url) {
-        const linkType = detectLinkType(url);
+        //const linkType = detectLinkType(url);
         // In a real app, you might render a modal for PDFs or specific content
         // For this portfolio, we open the external link
         window.open(url, '_blank');
