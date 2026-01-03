@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Optional: Add a smooth transition for the whole app */
+body {
+  transition: all 0.3s ease-in-out;
+}
