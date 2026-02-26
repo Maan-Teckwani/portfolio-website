@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Terminal,
   Folder,
@@ -27,6 +28,8 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { FloatingDock } from './components/ui/floating-dock';
+import { CareerChatbotContent } from './components/CareerChatbot';
+import { cn } from './lib/utils';
 
 // --- Types & Interfaces ---
 interface WindowState {
@@ -38,7 +41,7 @@ interface WindowState {
   size: { width: number | string; height: number | string };
   zIndex: number;
   title: string;
-  type: 'finder' | 'safari' | 'terminal' | 'contact' | 'settings';
+  type: 'finder' | 'safari' | 'terminal' | 'contact' | 'settings' | 'chatbot';
   contentProps?: any;
 }
 
@@ -52,19 +55,19 @@ interface WindowState {
  */
 const detectLinkType = (url: string): string => {
   const lowerUrl = url.toLowerCase();
-  
+
   if (lowerUrl.includes('docs.google.com')) {
     if (lowerUrl.includes('/document/')) return 'Google Doc';
     if (lowerUrl.includes('/spreadsheets/')) return 'Google Sheet';
     if (lowerUrl.includes('/presentation/')) return 'Google Slide';
     return 'Google Drive';
   }
-  
+
   if (lowerUrl.includes('notion.so') || lowerUrl.includes('notion.site')) return 'Notion';
   if (lowerUrl.includes('github.com')) return 'GitHub';
   if (lowerUrl.includes('figma.com')) return 'Figma';
   if (lowerUrl.endsWith('.pdf')) return 'PDF';
-  
+
   return 'Website';
 };
 
@@ -101,123 +104,123 @@ const FinderContent = () => {
       { name: 'Data Science', icon: BarChart2, color: 'text-yellow-500', date: 'Oct 30', type: 'folder' },
     ],
     'Tech Projects': [
-      { 
-        name: 'Portfolio OS', 
-        icon: LayoutGrid, 
-        color: 'text-blue-500', 
-        date: 'Today', 
-        type: 'file', 
-        size: '2.4 MB', 
+      {
+        name: 'Portfolio OS',
+        icon: LayoutGrid,
+        color: 'text-blue-500',
+        date: 'Today',
+        type: 'file',
+        size: '2.4 MB',
         description: 'React + Vite + Tailwind desktop simulation.',
-        url: 'https://github.com/username/portfolio-os' 
+        url: 'https://github.com/username/portfolio-os'
       },
-      { 
-        name: 'E-commerce API', 
-        icon: Globe, 
-        color: 'text-green-500', 
-        date: 'Last Week', 
-        type: 'file', 
-        size: '1.2 MB', 
+      {
+        name: 'E-commerce API',
+        icon: Globe,
+        color: 'text-green-500',
+        date: 'Last Week',
+        type: 'file',
+        size: '1.2 MB',
         description: 'Scalable REST API built with Node.js.',
-        url: 'https://github.com/username/ecommerce-api' 
+        url: 'https://github.com/username/ecommerce-api'
       },
-      { 
-        name: 'Task Manager', 
-        icon: List, 
-        color: 'text-orange-500', 
-        date: 'Oct 23', 
-        type: 'file', 
-        size: '840 KB', 
+      {
+        name: 'Task Manager',
+        icon: List,
+        color: 'text-orange-500',
+        date: 'Oct 23',
+        type: 'file',
+        size: '840 KB',
         description: 'Productivity app with drag & drop.',
-        url: 'https://demo-task-manager-app.com' 
+        url: 'https://demo-task-manager-app.com'
       },
     ],
     'AI & ML': [
-      { 
-        name: 'Neural Net Viz', 
-        icon: Cpu, 
-        color: 'text-purple-500', 
-        date: 'Yesterday', 
-        type: 'file', 
-        size: '4.5 MB', 
+      {
+        name: 'Neural Net Viz',
+        icon: Cpu,
+        color: 'text-purple-500',
+        date: 'Yesterday',
+        type: 'file',
+        size: '4.5 MB',
         description: 'Interactive visualization of neural weights.',
-        url: 'https://colab.research.google.com/drive/1234example' 
+        url: 'https://colab.research.google.com/drive/1234example'
       },
-      { 
-        name: 'Chatbot 2.0', 
-        icon: MessageSquare, 
-        color: 'text-blue-400', 
-        date: 'Nov 10', 
-        type: 'file', 
-        size: '3.1 MB', 
+      {
+        name: 'Chatbot 2.0',
+        icon: MessageSquare,
+        color: 'text-blue-400',
+        date: 'Nov 10',
+        type: 'file',
+        size: '3.1 MB',
         description: 'Transformer-based conversational agent.',
-        url: 'https://github.com/username/chatbot-transformer' 
+        url: 'https://github.com/username/chatbot-transformer'
       },
     ],
     'Finance Analysis': [
-      { 
-        name: 'Market Predictor', 
-        icon: TrendingUp, 
-        color: 'text-green-600', 
-        date: 'Nov 18', 
-        type: 'file', 
-        size: '12 MB', 
+      {
+        name: 'Market Predictor',
+        icon: TrendingUp,
+        color: 'text-green-600',
+        date: 'Nov 18',
+        type: 'file',
+        size: '12 MB',
         description: 'Python model for stock trend analysis.',
-        url: 'https://github.com/username/market-prediction-lstm' 
+        url: 'https://github.com/username/market-prediction-lstm'
       },
-      { 
-        name: 'Q3 Report.pdf', 
-        icon: FileText, 
-        color: 'text-red-500', 
-        date: 'Nov 01', 
-        type: 'file', 
-        size: '1.5 MB', 
+      {
+        name: 'Q3 Report.pdf',
+        icon: FileText,
+        color: 'text-red-500',
+        date: 'Nov 01',
+        type: 'file',
+        size: '1.5 MB',
         description: 'Financial summary for Q3.',
-        url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf' 
+        url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
       },
     ],
     'Consulting Decks': [
-      { 
-        name: 'Strategy 2025', 
-        icon: Briefcase, 
-        color: 'text-orange-500', 
-        date: 'Nov 15', 
-        type: 'file', 
-        size: '5.2 MB', 
+      {
+        name: 'Strategy 2025',
+        icon: Briefcase,
+        color: 'text-orange-500',
+        date: 'Nov 15',
+        type: 'file',
+        size: '5.2 MB',
         description: 'Slide deck for 2025 strategic vision.',
-        url: 'https://notion.so/username/strategy-2025-doc' 
+        url: 'https://notion.so/username/strategy-2025-doc'
       },
-      { 
-        name: 'Growth Plan', 
-        icon: FileText, 
-        color: 'text-blue-500', 
-        date: 'Oct 20', 
-        type: 'file', 
-        size: '3.8 MB', 
+      {
+        name: 'Growth Plan',
+        icon: FileText,
+        color: 'text-blue-500',
+        date: 'Oct 20',
+        type: 'file',
+        size: '3.8 MB',
         description: 'Market expansion roadmap.',
-        url: 'https://docs.google.com/presentation/d/example-presentation-id' 
+        url: 'https://docs.google.com/presentation/d/example-presentation-id'
       },
     ],
     'Data Science': [
-      { 
-        name: 'User Segmentation', 
-        icon: BarChart2, 
-        color: 'text-yellow-500', 
-        date: 'Oct 30', 
-        type: 'file', 
-        size: '8.4 MB', 
+      {
+        name: 'User Segmentation',
+        icon: BarChart2,
+        color: 'text-yellow-500',
+        date: 'Oct 30',
+        type: 'file',
+        size: '8.4 MB',
         description: 'Clustering analysis of user behavior.',
-        url: 'https://github.com/username/kmeans-clustering-analysis' 
+        url: 'https://github.com/username/kmeans-clustering-analysis'
       },
-      { 
-        name: 'Churn Model', 
-        icon: TrendingUp, 
-        color: 'text-red-400', 
-        date: 'Oct 15', 
-        type: 'file', 
-        size: '6.1 MB', 
+      {
+        name: 'Churn Model',
+        icon: TrendingUp,
+        color: 'text-red-400',
+        date: 'Oct 15',
+        type: 'file',
+        size: '6.1 MB',
         description: 'Predictive model for customer retention.',
-        url: 'https://docs.google.com/spreadsheets/d/example-sheet-id' 
+        url: 'https://docs.google.com/spreadsheets/d/example-sheet-id'
       },
     ]
   };
@@ -333,9 +336,9 @@ const FinderContent = () => {
                     <span className="text-sm font-medium text-gray-700 text-center line-clamp-2">{item.name}</span>
                     <span className="text-xs text-gray-400 mt-1">{item.date}</span>
                     {item.type === 'file' && item.url && (
-                        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-white/80 rounded-full p-1 shadow-sm">
-                            <ExternalLink size={12} className="text-gray-500"/>
-                        </div>
+                      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-white/80 rounded-full p-1 shadow-sm">
+                        <ExternalLink size={12} className="text-gray-500" />
+                      </div>
                     )}
                   </div>
                 ))}
@@ -357,9 +360,9 @@ const FinderContent = () => {
                       <item.icon size={16} className={item.color} />
                       <span className="truncate">{item.name}</span>
                       {item.type === 'file' && item.url && (
-                          <span className="text-[10px] text-gray-400 border border-gray-200 px-1 rounded ml-2 hidden group-hover:inline-block">
-                             {detectLinkType(item.url)}
-                          </span>
+                        <span className="text-[10px] text-gray-400 border border-gray-200 px-1 rounded ml-2 hidden group-hover:inline-block">
+                          {detectLinkType(item.url)}
+                        </span>
                       )}
                     </div>
                     <span className="text-gray-500 text-xs">{item.date}</span>
@@ -530,7 +533,7 @@ const MailContent = () => {
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="max-w-md w-full space-y-6">
           {/* Email */}
-          <div 
+          <div
             className="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer group"
             onClick={handleEmailClick}
           >
@@ -545,7 +548,7 @@ const MailContent = () => {
           </div>
 
           {/* Phone */}
-          <div 
+          <div
             className="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer group"
             onClick={handlePhoneClick}
           >
@@ -600,58 +603,9 @@ const Window = ({
   onMaximize: () => void;
   updatePosition: (id: string, x: number, y: number) => void;
 }) => {
-  const isDragging = useRef(false);
-  const dragOffset = useRef({ x: 0, y: 0 });
   const isActive = activeId === windowState.id;
 
-  const handleMouseDown = (e: React.MouseEvent) => {
-    e.stopPropagation(); // Prevent event bubbling
-    onFocus();
-    isDragging.current = true;
-    dragOffset.current = {
-      x: e.clientX - windowState.position.x,
-      y: e.clientY - windowState.position.y
-    };
-  };
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!isDragging.current) return;
-      if (windowState.isMaximized) return;
-
-      const newX = e.clientX - dragOffset.current.x;
-      const newY = e.clientY - dragOffset.current.y;
-      updatePosition(windowState.id, newX, newY);
-    };
-
-    const handleMouseUp = () => {
-      isDragging.current = false;
-    };
-
-    if (isActive) { // Only attach listeners if this window is active (optimization)
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mouseup', handleMouseUp);
-    }
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [isActive, windowState.id, windowState.isMaximized, updatePosition]);
-
   if (windowState.isMinimized) return null;
-
-  const windowStyle: React.CSSProperties = {
-    position: 'absolute',
-    left: windowState.isMaximized ? 0 : windowState.position.x,
-    top: windowState.isMaximized ? 32 : windowState.position.y, // 32px for menu bar
-    width: windowState.isMaximized ? '100%' : windowState.size.width,
-    height: windowState.isMaximized ? 'calc(100% - 80px)' : windowState.size.height, // Minus dock and menu
-    zIndex: windowState.zIndex,
-    transition: isDragging.current ? 'none' : 'width 0.3s, height 0.3s, left 0.3s, top 0.3s, transform 0.2s',
-    transform: isActive ? 'scale(1)' : 'scale(0.98)',
-    opacity: isActive ? 1 : 0.95,
-  };
 
   let ContentComponent;
   switch (windowState.type) {
@@ -659,19 +613,42 @@ const Window = ({
     case 'safari': ContentComponent = SafariContent; break;
     case 'terminal': ContentComponent = TerminalContent; break;
     case 'contact': ContentComponent = MailContent; break;
+    case 'chatbot': ContentComponent = CareerChatbotContent; break;
     default: ContentComponent = () => <div className="p-10 text-center text-gray-500">Under Construction</div>;
   }
 
   return (
-    <div
-      style={windowStyle}
-      className="flex flex-col rounded-xl overflow-hidden shadow-2xl bg-white/80 backdrop-blur-2xl border border-white/20"
+    <motion.div
+      drag={!windowState.isMaximized}
+      dragMomentum={false}
+      onDragEnd={(_, info) => {
+        const newX = windowState.position.x + info.offset.x;
+        const newY = windowState.position.y + info.offset.y;
+        updatePosition(windowState.id, newX, newY);
+      }}
+      initial={{ scale: 0.8, opacity: 0 }}
+      animate={{
+        scale: 1,
+        opacity: 1,
+        x: windowState.isMaximized ? 0 : windowState.position.x,
+        y: windowState.isMaximized ? 32 : windowState.position.y,
+        width: windowState.isMaximized ? '100%' : windowState.size.width,
+        height: windowState.isMaximized ? 'calc(100% - 80px)' : windowState.size.height,
+        zIndex: windowState.zIndex,
+      }}
+      exit={{ scale: 0.8, opacity: 0 }}
+      transition={{ type: 'spring', damping: 25, stiffness: 300, mass: 0.5 }}
+      style={{ position: 'absolute' }}
+      className={cn(
+        "flex flex-col rounded-xl overflow-hidden shadow-2xl bg-white/80 backdrop-blur-2xl border border-white/20",
+        isActive ? "opacity-100" : "opacity-95"
+      )}
       onMouseDown={onFocus}
     >
       {/* Title Bar */}
       <div
-        className="h-10 bg-gray-200/50 backdrop-blur-md border-b border-gray-300/50 flex items-center px-4 select-none cursor-default"
-        onMouseDown={handleMouseDown}
+        className="h-10 bg-gray-200/50 backdrop-blur-md border-b border-gray-300/50 flex items-center px-4 select-none cursor-default drag-handle"
+        onMouseDown={onFocus}
       >
         <TrafficLights onClose={onClose} onMinimize={onMinimize} onMaximize={onMaximize} />
         <div className="flex-1 text-center text-sm font-semibold text-gray-700 opacity-80">{windowState.title}</div>
@@ -682,7 +659,7 @@ const Window = ({
       <div className="flex-1 relative overflow-hidden">
         <ContentComponent />
       </div>
-    </div>
+    </motion.div>
   );
 };
 
@@ -733,6 +710,17 @@ export default function Portfolio() {
       zIndex: 11,
       title: 'Contact',
       type: 'contact'
+    },
+    'chatbot': {
+      id: 'chatbot',
+      isOpen: false,
+      isMinimized: false,
+      isMaximized: false,
+      position: { x: 400, y: 100 },
+      size: { width: 400, height: 600 },
+      zIndex: 12,
+      title: 'Career Alter Ego',
+      type: 'chatbot'
     }
   });
 
@@ -828,9 +816,14 @@ export default function Portfolio() {
       onClick: () => toggleWindow('mail'),
     },
     {
+      title: 'Chatbot',
+      icon: <MessageSquare className="h-full w-full text-purple-400" />,
+      onClick: () => toggleWindow('chatbot'),
+    },
+    {
       title: 'Github',
       icon: <Github className="h-full w-full text-white" />,
-      onClick: () => window.open('https://github.com', '_blank'),
+      onClick: () => window.open('https://github.com/Maan-Teckwani', '_blank'),
     },
   ];
 
@@ -884,8 +877,8 @@ export default function Portfolio() {
 
       {/* Windows Area */}
       <div className="relative w-full h-full z-10">
-        {Object.values(windows).map(win => (
-          win.isOpen && (
+        <AnimatePresence>
+          {Object.values(windows).filter(w => w.isOpen).map(win => (
             <Window
               key={win.id}
               windowState={win}
@@ -896,8 +889,8 @@ export default function Portfolio() {
               onMaximize={() => maximizeWindow(win.id)}
               updatePosition={updatePosition}
             />
-          )
-        ))}
+          ))}
+        </AnimatePresence>
       </div>
 
       {/* Floating Dock */}
